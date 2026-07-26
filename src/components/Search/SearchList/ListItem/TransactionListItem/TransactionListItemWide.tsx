@@ -14,6 +14,8 @@ import useTheme from '@hooks/useTheme';
 import useThemeStyles from '@hooks/useThemeStyles';
 import useTransactionInlineEdit from '@hooks/useTransactionInlineEdit';
 
+import durationHighlightItem from '@libs/Navigation/helpers/getDurationHighlightItem';
+
 import CONST from '@src/CONST';
 
 import type {View} from 'react-native';
@@ -142,6 +144,27 @@ function TransactionListItemWide<TItem extends ListItem>({
         },
     ];
 
+    const shouldAnimateInHighlight = !!item?.shouldAnimateInHighlight;
+    const [isHighlighting, setIsHighlighting] = useState(shouldAnimateInHighlight);
+    const [wasAnimatingHighlight, setWasAnimatingHighlight] = useState(shouldAnimateInHighlight);
+    
+    if (shouldAnimateInHighlight !== wasAnimatingHighlight) {
+        setWasAnimatingHighlight(shouldAnimateInHighlight);
+        if (shouldAnimateInHighlight) {
+            setIsHighlighting(true);
+        }
+    }
+    
+    useEffect(() => {
+        if (!isHighlighting) {
+            return;
+        }
+        const timer = setTimeout(() => setIsHighlighting(false), durationHighlightItem);
+        return () => clearTimeout(timer);
+    }, [isHighlighting]);
+    
+    const shouldShowFocusBackground = !!isFocused && !isHighlighting;
+
     const animatedHighlightStyle = useAnimatedHighlightStyle({
         borderRadius: 0,
         shouldHighlight: item?.shouldAnimateInHighlight ?? false,
@@ -168,7 +191,7 @@ function TransactionListItemWide<TItem extends ListItem>({
                 sentryLabel={CONST.SENTRY_LABEL.SEARCH.TRANSACTION_LIST_ITEM}
                 style={[
                     pressableStyle,
-                    isFocused && StyleUtils.getItemBackgroundColorStyle(isSelected, !!isFocused, !!item.isDisabled, theme.activeComponentBG, theme.hoverComponentBG),
+                    shouldShowFocusBackground && StyleUtils.getItemBackgroundColorStyle(isSelected, true, !!item.isDisabled, theme.activeComponentBG, theme.hoverComponentBG),
                     isDeletedTransaction && styles.cursorDefault,
                 ]}
                 onFocus={onFocus}
