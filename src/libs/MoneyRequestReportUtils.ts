@@ -26,7 +26,7 @@ import {
 import {getSupersededPendingCardTransactionIDs, isTransactionPendingDelete} from './TransactionUtils';
 
 function isBillableEnabledOnPolicy(policy: Policy | OnyxEntry<Policy> | undefined): boolean {
-    return !!policy && isPaidGroupPolicy(policy) && policy.disabledFields?.defaultBillable !== true;
+    return !!policy && isPaidGroupPolicy(policy) && (!!policy.areRulesEnabled || policy.disabledFields?.defaultBillable !== true);
 }
 
 /**
